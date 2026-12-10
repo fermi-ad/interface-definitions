@@ -36,7 +36,7 @@ service ClockEvent {
     // in each elements, so there are multiple ways to correlate the
     // results.
 
-    rpc getEventInfo(SubscribeReq) returns (EventInfoReply)
+    rpc getEventInfo(SubscribeReq) returns (EventInfoReply) {}
 
     // A client uses this RPC to indicate which clock events should be
     // returned. The function returns a stream of EventInfo messages
