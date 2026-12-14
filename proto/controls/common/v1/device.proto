@@ -91,6 +91,14 @@ message Value {
         map<string, string> value = 1;
     }
 
+    // Group types allow us to represent nested structures, as used in EPICS
+    // normative types. We call them "groups" because "struct" is a reserved
+    // keyword in many languages.
+
+    message FieldGroup {
+        map<string, Value> field = 1;
+    }
+
     // A device value can only be one of these types.
 
     oneof value {
@@ -107,5 +115,6 @@ message Value {
         Int32Array int32Arr = 11;
         Int64Array int64Arr = 12;
         bool boolean = 13;
+        FieldGroup group = 14;
     }
 }
