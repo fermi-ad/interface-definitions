@@ -106,5 +106,6 @@ message Value {
         int64 i64 = 10;
         Int32Array int32Arr = 11;
         Int64Array int64Arr = 12;
+        bool boolean = 13;
     }
 }
