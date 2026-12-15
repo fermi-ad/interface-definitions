@@ -119,7 +119,7 @@ message Value {
         Uint64Array uintArr = 12 [deprecated = true];
         bool boolean = 13;
         int32 i32 = 14;
-        Int32Array int32Arr = 15;
+        Int32Array i32Arr = 15;
         FieldGroup group = 16;
     }
 }
