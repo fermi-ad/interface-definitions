@@ -53,6 +53,16 @@ message Value {
         repeated int64 value = 1;
     }
 
+    // Represents an array of unsigned 64-bit integer values.
+    //
+    // This needs to be a message because `oneof` fields don't allow
+    // the `repeated` keyword to be specified.
+
+    message Uint64Array {
+        option deprecated = true;
+        repeated uint64 value = 1;
+    }
+
     // DEPRECATED. A message which is opinionated towards ACNET analog
     // alarm structures. This will be replaced by a message that can
     // represent both ACNET and EPICS alarms.
