@@ -113,11 +113,13 @@ message Value {
         AnalogAlarm anaAlarm = 6 [deprecated = true];
         DigitalAlarm digAlarm = 7 [deprecated = true];
         BasicStatus basicStatus = 8 [deprecated = true];
-        int32 i32 = 9;
-        int64 i64 = 10;
-        Int32Array int32Arr = 11;
-        Int64Array int64Arr = 12;
+        int64 i64 = 9;
+        uint64 uint = 10 [deprecated = true];
+        Int64Array i64Arr = 11;
+        Uint64Array uintArr = 12 [deprecated = true];
         bool boolean = 13;
-        FieldGroup group = 14;
+        int32 i32 = 14;
+        Int32Array int32Arr = 15;
+        FieldGroup group = 16;
     }
 }
