@@ -18,13 +18,32 @@ message SubscribeReq {
 message EventInfo {
     google.protobuf.Timestamp stamp	= 1;
     int32 event				= 2;
+    optional string description = 3;
+}
+
+// The `getEventInfo` request only returns one reply and the request
+// takes an array of events. So this reply contains an array of
+// `EventInfo` types in the same order as the request.
+
+message EventInfoReply {
+    repeated EventInfo info = 1;
 }
 
 service ClockEvent {
+    // Returns information about the events specified in the request
+    // arguments. The order of the elements in the reply match the
+    // order in the request -- however the event number will also be
+    // in each elements, so there are multiple ways to correlate the
+    // results.
+
+    rpc getEventInfo(SubscribeReq) returns (EventInfoReply) {}
 
     // A client uses this RPC to indicate which clock events should be
     // returned. The function returns a stream of EventInfo messages
     // which informs the client when events have fired.
+    //
+    // If the clock event has a description, it will be returned only
+    // in the event's first reply.
 
-    rpc Subscribe(SubscribeReq) returns (stream EventInfo) {}
+    rpc subscribe(SubscribeReq) returns (stream EventInfo) {}
 }
