@@ -282,11 +282,16 @@ message DeviceFilter {
 
 message SearchDevicesRequest {
     DeviceFilter filter = 1;
+
+    // Optional offset into the result set for pagination. 0 = start from
+    // the beginning. Used with max_results to page through large result
+    // sets.
+    uint32 start_offset = 2;
   
     // Optional upper bound on the number of names returned. 0 = no limit.
     // The GraphQL service passes 0 (D24: no cap), but the service should
     // support a limit for its own protection.
-    uint32 max_results = 2;
+    uint32 max_results = 3;
 }
 
 message SearchDevicesReply {
@@ -294,6 +299,10 @@ message SearchDevicesReply {
     // not an error.
     repeated string device = 1;
   
+    // Total number of matching devices (before pagination). Useful for
+    // clients to know how many pages are available.
+    uint32 total_count = 2;
+  
     // Populated when the search failed; empty on success.
-    string error_message = 2;
+    string error_message = 3;
 }
