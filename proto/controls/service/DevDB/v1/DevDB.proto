@@ -27,6 +27,10 @@ service DevDB {
 	returns (PlotConfigResult) {}
     rpc saveUserPlotConfiguration(PlotConfig)
 	returns (PlotConfigResult) {}
+
+    // Expand a filter into matching device names.
+
+    rpc SearchDevices(SearchDevicesRequest) returns (SearchDevicesReply) {}
 }
 
 message PlotSelector {
@@ -205,4 +209,91 @@ message AlarmInfo {
 
 message AlarmInfoReply {
     repeated AlarmInfo alarm_info = 1;
+}
+
+// A device filter.
+//
+// Semantics: the filter evaluates to the logical AND of every *set*
+// component — all set leaf terms, every sub-filter in `and`, and the
+// disjunction of every sub-filter in `or` (an empty `or` list imposes no
+// constraint). `not` negates its sub-filter. This mirrors ACL's list
+// specifier language, where terms separated by `/` are implicitly ANDed
+// and `and`/`or`/`not`/parentheses compose them (intro_acl.cpp 765-773).
+//
+// Why a flat message and not a `oneof` tree:
+//   1. ACL allows several leaf terms in one expression (`node=X/crate=3`),
+//      so a leaf-level `oneof` would be too restrictive; the flat shape
+//      ANDs whichever leaf fields are set.
+//   2. proto3 `oneof` cannot hold `repeated` fields, so `and`/`or` would
+//      each need a wrapper message.
+//   3. The GraphQL input (decision D20) is a flat input object, so a flat
+//      proto maps 1:1 with no tree-building in the resolver.
+// Scalar leaves use `optional` for explicit presence: proto3 scalars have
+// no presence by default, so e.g. `slot = 0` (a valid CAMAC slot) would
+// otherwise be indistinguishable from "slot not set".
+message DeviceFilter {
+
+    // --- Leaf terms (all optional; unset = "don't care") ---
+
+    // Exact device names (ACL `devices='a,b'`). Empty list = unset.
+    repeated string names = 1;
+  
+    // Substring/wildcard match on device name (ACL `name={string}`; ACL
+    // matches devices *containing* the string).
+    optional string name_pattern = 2;
+  
+    // Node name (ACL `node={node}`). v1 is exact match; ACL also supports
+    // wildcard node names — revisit if needed.
+    optional string node = 3;
+  
+    // CAMAC crate (ACL `crate={crate}`).
+    optional int32 crate = 4;
+  
+    // CAMAC slot (ACL `slot={slot}`). 0 is a valid slot, hence `optional`.
+    optional int32 slot = 5;
+  
+    // Device property, e.g. "SETTING", "CONTROL", "STATUS"
+    // (ACL `property={property}`).
+    optional string property = 6;
+  
+    // Family device name (ACL `family={device}`); family membership is
+    // database data.
+    optional string family = 7;
+  
+    // Database alarm list (ACL `alarm_list={list}`).
+    optional string alarm_list = 8;
+  
+    // User alarm list (ACL `user_alarm_list={ual}`).
+    optional string user_alarm_list = 9;
+
+    // --- Composition (ACL `and` / `or` / `not` / parentheses) ---
+
+    // Logical AND of the sub-filters. Empty list = no AND-clauses.
+    repeated DeviceFilter and = 20;
+  
+    // Logical OR of the sub-filters. Empty list = no OR-clauses (no
+    // constraint). Non-empty = at least one sub-filter must match.
+    repeated DeviceFilter or = 21;
+  
+    // Logical NOT of the sub-filter. Message fields have presence, so
+    // unset is distinguishable from set.
+    DeviceFilter not = 22;
+}
+
+message SearchDevicesRequest {
+    DeviceFilter filter = 1;
+  
+    // Optional upper bound on the number of names returned. 0 = no limit.
+    // The GraphQL service passes 0 (D24: no cap), but the service should
+    // support a limit for its own protection.
+    uint32 max_results = 2;
+}
+
+message SearchDevicesReply {
+    // Matching device names, in alphabetical order. Empty list = no matches --
+    // not an error.
+    repeated string device = 1;
+  
+    // Populated when the search failed; empty on success.
+    string error_message = 2;
 }
