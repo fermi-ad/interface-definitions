@@ -226,13 +226,13 @@ message AlarmInfoReply {
 //      ANDs whichever leaf fields are set.
 //   2. proto3 `oneof` cannot hold `repeated` fields, so `and`/`or` would
 //      each need a wrapper message.
-//   3. The GraphQL input (decision D20) is a flat input object, so a flat
-//      proto maps 1:1 with no tree-building in the resolver.
+//   3. The GraphQL input is a flat input object, so a flat proto maps 1:1
+//      with no tree-building in the resolver.
+//
 // Scalar leaves use `optional` for explicit presence: proto3 scalars have
 // no presence by default, so e.g. `slot = 0` (a valid CAMAC slot) would
 // otherwise be indistinguishable from "slot not set".
 message DeviceFilter {
-
     // --- Leaf terms (all optional; unset = "don't care") ---
 
     // Exact device names (ACL `devices='a,b'`). Empty list = unset.
