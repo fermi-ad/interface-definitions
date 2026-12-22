@@ -35,6 +35,15 @@ message Value {
         repeated string value = 1;
     }
 
+    // Represents an array of signed 32-bit integer values.
+    //
+    // This needs to be a message because `oneof` fields don't allow
+    // the `repeated` keyword to be specified.
+
+    message Int32Array {
+        repeated int32 value = 1;
+    }
+
     // Represents an array of signed 64-bit integer values.
     //
     // This needs to be a message because `oneof` fields don't allow
@@ -50,6 +59,7 @@ message Value {
     // the `repeated` keyword to be specified.
 
     message Uint64Array {
+        option deprecated = true;
         repeated uint64 value = 1;
     }
 
@@ -58,6 +68,7 @@ message Value {
     // represent both ACNET and EPICS alarms.
 
     message AnalogAlarm {
+        option deprecated = true;
         double minimum = 1;
         double maximum = 2;
         bool alarmEnable = 3;
@@ -73,6 +84,7 @@ message Value {
     // that can represent both ACNET and EPICS alarms.
 
     message DigitalAlarm {
+        option deprecated = true;
         int32 nominal = 1;
         uint32 mask = 2;
         bool alarmEnable = 3;
@@ -88,7 +100,16 @@ message Value {
     // that can be used by ACNET and EPICS devices.
 
     message BasicStatus {
+        option deprecated = true;
         map<string, string> value = 1;
+    }
+
+    // Group types allow us to represent nested structures, as used in EPICS
+    // normative types. We call them "groups" because "struct" is a reserved
+    // keyword in many languages.
+
+    message FieldGroup {
+        map<string, Value> field = 1;
     }
 
     // A device value can only be one of these types.
@@ -99,12 +120,16 @@ message Value {
         bytes raw = 3;
         string text = 4;
         TextArray textArr = 5;
-        AnalogAlarm anaAlarm = 6;
-        DigitalAlarm digAlarm = 7;
-        BasicStatus basicStatus = 8;
-        int64 int = 9;
-        uint64 uint = 10;
-        Int64Array intArr = 11;
-        Uint64Array uintArr = 12;
+        AnalogAlarm anaAlarm = 6 [deprecated = true];
+        DigitalAlarm digAlarm = 7 [deprecated = true];
+        BasicStatus basicStatus = 8 [deprecated = true];
+        int64 i64 = 9;
+        uint64 uint = 10 [deprecated = true];
+        Int64Array i64Arr = 11;
+        Uint64Array uintArr = 12 [deprecated = true];
+        bool boolean = 13;
+        int32 i32 = 14;
+        Int32Array i32Arr = 15;
+        FieldGroup group = 16;
     }
 }
